@@ -1,0 +1,24 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "rootDir": "..",
+    "types": [
+      "node"
+    ],
+    "verbatimModuleSyntax": false,
+    "paths": {
+      "emailqo-sdk": [
+        "../sdk/src/index.ts"
+      ],
+      "emailqo-sdk/mock": [
+        "../sdk/src/mock/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "credentials",
+    "nodes"
+  ]
+}

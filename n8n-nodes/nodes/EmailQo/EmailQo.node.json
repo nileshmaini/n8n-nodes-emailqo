@@ -1,0 +1,9 @@
+{
+	"node": "n8n-nodes-emailqo.emailQo",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Marketing & Content"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://github.com/nileshmaini/n8n-nodes-emailqo#readme" }]
+	}
+}

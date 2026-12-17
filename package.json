@@ -1,0 +1,28 @@
+{
+  "name": "n8n-nodes-emailqo-repo",
+  "private": true,
+  "workspaces": [
+    "sdk"
+  ],
+  "description": "Source of the n8n-nodes-emailqo package. The package itself is in n8n-nodes/.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node n8n-nodes/scripts/build.mjs",
+    "lint": "cd n8n-nodes && n8n-node lint",
+    "typecheck": "tsc -p n8n-nodes/tsconfig.json --noEmit && tsc -p n8n-nodes-tests/tsconfig.json --noEmit",
+    "test": "vitest run --root n8n-nodes-tests",
+    "check": "npm run build && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.56.1",
+    "@types/node": "^22.10.0",
+    "esbuild": "0.28.2",
+    "eslint": "9.29.0",
+    "n8n-workflow": "2.46.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "zod": "3.25.76"
+  }
+}
