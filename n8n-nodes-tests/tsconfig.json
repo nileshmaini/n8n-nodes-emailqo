@@ -1,5 +1,0 @@
-{
-  "extends": "../n8n-nodes/tsconfig.json",
-  "compilerOptions": { "rootDir": ".." },
-  "include": ["test", "../n8n-nodes/nodes", "../n8n-nodes/credentials"]
-}

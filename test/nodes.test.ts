@@ -1,10 +1,10 @@
 import type { EmailQo as Client } from 'emailqo-sdk';
 import { createMock, type MockTransport } from 'emailqo-sdk/mock';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, type IDataObject, type IExecuteFunctions, type IHookFunctions, type ILoadOptionsFunctions, type IWebhookFunctions } from 'n8n-workflow';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { EmailQo } from '../../n8n-nodes/nodes/EmailQo/EmailQo.node';
-import { EmailQoTrigger } from '../../n8n-nodes/nodes/EmailQoTrigger/EmailQoTrigger.node';
-import { setClientFactory } from '../../n8n-nodes/nodes/shared/client';
+import { EmailQo } from '../nodes/EmailQo/EmailQo.node';
+import { EmailQoTrigger } from '../nodes/EmailQoTrigger/EmailQoTrigger.node';
+import { setClientFactory } from '../nodes/shared/client';
 
 let eq: Client;
 let mock: MockTransport;
@@ -14,9 +14,11 @@ beforeEach(() => {
 });
 afterEach(() => setClientFactory(null));
 
+type HttpOptions = { url: string; method: string; headers: Record<string, string>; [k: string]: unknown };
+
 const node = { id: '1', name: 'EmailQo', type: 'n8n-nodes-emailqo.emailQo', typeVersion: 1, position: [0, 0], parameters: {} };
 
-function execCtx(items: Record<string, unknown>[], { continueOnFail = false, creds = { apiKey: 'eqk_x', baseUrl: 'https://api.test/v1' }, http }: { continueOnFail?: boolean; creds?: Record<string, string>; http?: (o: any) => any } = {}) {
+function execCtx(items: Record<string, unknown>[], { continueOnFail = false, creds = { apiKey: 'eqk_x', baseUrl: 'https://api.test/v1' }, http }: { continueOnFail?: boolean; creds?: Record<string, string>; http?: (o: HttpOptions) => unknown } = {}) {
 	return {
 		getInputData: () => items.map(() => ({ json: {} })),
 		getNodeParameter: (name: string, i: number, fallback?: unknown) => (name in items[i]! ? items[i]![name] : fallback),
@@ -24,10 +26,10 @@ function execCtx(items: Record<string, unknown>[], { continueOnFail = false, cre
 		continueOnFail: () => continueOnFail,
 		getCredentials: async () => creds,
 		helpers: {
-			httpRequestWithAuthentication: async (_cred: string, o: any) => http!(o),
-			returnJsonArray: (x: any[]) => x.map((json) => ({ json })),
+			httpRequestWithAuthentication: async (_cred: string, o: HttpOptions) => http!(o),
+			returnJsonArray: (x: IDataObject[]) => x.map((json) => ({ json })),
 		},
-	} as any;
+	} as unknown as IExecuteFunctions;
 }
 
 const run = async (items: Record<string, unknown>[], opts?: Parameters<typeof execCtx>[1]) => (await new EmailQo().execute.call(execCtx(items, opts)))[0]!;
@@ -86,9 +88,9 @@ describe('EmailQo node', () => {
 
 	it('dropdowns load lists and campaigns', async () => {
 		const n = new EmailQo();
-		const lists = await n.methods.loadOptions.getLists.call(execCtx([]));
+		const lists = await n.methods.loadOptions.getLists.call(execCtx([]) as unknown as ILoadOptionsFunctions);
 		expect(lists[0]!.name).toMatch(/\(\d+\)$/);
-		const camps = await n.methods.loadOptions.getCampaigns.call(execCtx([]));
+		const camps = await n.methods.loadOptions.getCampaigns.call(execCtx([]) as unknown as ILoadOptionsFunctions);
 		expect(camps[0]!.name).toMatch(/\[(active|draft|paused|completed|scheduled|archived)\]$/);
 	});
 });
@@ -96,14 +98,14 @@ describe('EmailQo node', () => {
 describe('n8n HTTP adapter (default client)', () => {
 	it('routes SDK calls through httpRequestWithAuthentication without its own Authorization header', async () => {
 		setClientFactory(null);
-		const calls: any[] = [];
-		const http = (o: any) => {
+		const calls: HttpOptions[] = [];
+		const http = (o: HttpOptions) => {
 			calls.push(o);
 			return { statusCode: 404, headers: { 'content-type': 'application/json', 'x-request-id': 'r1' }, body: JSON.stringify({ error: { code: 'not_found', message: 'Campaign x not found' } }) };
 		};
 		await expect(run([{ resource: 'campaign', operation: 'get', campaignId: 'x' }], { http })).rejects.toThrow(/not found/);
 		expect(calls[0]).toMatchObject({ url: 'https://api.test/v1/campaigns/x', method: 'GET', returnFullResponse: true, ignoreHttpStatusErrors: true, json: false });
-		expect(calls[0].headers.Authorization).toBeUndefined();
+		expect(calls[0]!.headers.Authorization).toBeUndefined();
 	});
 
 	it('API key "demo" runs on sample data with no HTTP at all', async () => {
@@ -122,7 +124,7 @@ describe('EmailQo Trigger', () => {
 			getNode: () => node,
 			getCredentials: async () => ({ apiKey: 'x', baseUrl: '' }),
 			helpers: {},
-		} as any;
+		} as unknown as IHookFunctions;
 	}
 
 	it('creates, finds and deletes its EmailQo webhook', async () => {
@@ -158,8 +160,8 @@ describe('EmailQo Trigger', () => {
 			getWorkflowStaticData: () => sd,
 			getNodeParameter: () => events,
 			getResponseObject: () => ({ status: (s: number) => { status = s; return { json: () => undefined }; } }),
-			helpers: { returnJsonArray: (x: any[]) => x.map((json) => ({ json })) },
-		}) as any;
+			helpers: { returnJsonArray: (x: IDataObject[]) => x.map((json) => ({ json })) },
+		}) as unknown as IWebhookFunctions;
 
 		const ok = await t.webhook.call(webhookCtx(d.body, d.headers['emailqo-signature']!));
 		expect(ok.workflowData![0]![0]!.json).toMatchObject({ event: 'lead.interested', classification: 'interested', campaign_id: camp.id, event_id: d.event.id });

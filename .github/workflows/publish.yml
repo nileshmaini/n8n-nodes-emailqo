@@ -1,7 +1,7 @@
 # Publishes n8n-nodes-emailqo to npm with provenance (required for n8n verification).
 # Manual only: Actions, "Publish", Run workflow. Needs the NPM_TOKEN secret (a granular
-# token with write access to n8n-nodes-emailqo). After the first publish you can switch
-# to npm trusted publishing for this workflow and delete the token.
+# token with write access to n8n-nodes-emailqo that can bypass 2FA). After the first
+# publish you can switch to npm trusted publishing for this workflow and delete the token.
 name: Publish
 on:
   workflow_dispatch:
@@ -29,16 +29,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Package has no runtime dependencies
-        run: test "$(jq '.dependencies // {} | length' n8n-nodes/package.json)" = "0"
+        run: test "$(jq '.dependencies // {} | length' package.json)" = "0"
       - name: Contents of the package
-        working-directory: n8n-nodes
         run: npm pack --dry-run
       - name: n8n community package scanner (the check n8n runs on submission)
-        working-directory: n8n-nodes
         run: npx -y @n8n/scan-community-package@1.7.1 .
       - name: Publish
         if: ${{ !inputs.dry_run }}
-        working-directory: n8n-nodes
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance

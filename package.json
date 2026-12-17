@@ -1,28 +1,60 @@
 {
-  "name": "n8n-nodes-emailqo-repo",
-  "private": true,
-  "workspaces": [
-    "sdk"
+  "name": "n8n-nodes-emailqo",
+  "version": "0.1.3",
+  "description": "n8n community nodes for EmailQo: contacts, campaigns, replies and instant triggers for replies and interested leads.",
+  "license": "MIT",
+  "homepage": "https://emailqo.com",
+  "keywords": [
+    "n8n-community-node-package",
+    "emailqo",
+    "cold email",
+    "outreach"
   ],
-  "description": "Source of the n8n-nodes-emailqo package. The package itself is in n8n-nodes/.",
-  "engines": {
-    "node": ">=20"
+  "author": {
+    "name": "EmailQo",
+    "email": "hello@emailqo.com",
+    "url": "https://emailqo.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nileshmaini/n8n-nodes-emailqo.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/EmailQoApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/EmailQo/EmailQo.node.js",
+      "dist/nodes/EmailQoTrigger/EmailQoTrigger.node.js"
+    ]
   },
   "scripts": {
-    "build": "node n8n-nodes/scripts/build.mjs",
-    "lint": "cd n8n-nodes && n8n-node lint",
-    "typecheck": "tsc -p n8n-nodes/tsconfig.json --noEmit && tsc -p n8n-nodes-tests/tsconfig.json --noEmit",
-    "test": "vitest run --root n8n-nodes-tests",
+    "build": "node scripts/build.mjs",
+    "lint": "n8n-node lint",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
     "check": "npm run build && npm run lint && npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
   },
   "devDependencies": {
     "@n8n/node-cli": "0.56.1",
-    "@types/node": "^22.10.0",
-    "esbuild": "0.28.2",
-    "eslint": "9.29.0",
     "n8n-workflow": "2.46.5",
+    "eslint": "9.29.0",
+    "emailqo-sdk": "0.1.0",
+    "esbuild": "0.28.2",
+    "zod": "3.25.76",
+    "@types/node": "^22.10.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.2",
-    "zod": "3.25.76"
+    "vitest": "5.1.2"
+  },
+  "bugs": {
+    "url": "https://github.com/nileshmaini/n8n-nodes-emailqo/issues"
   }
 }

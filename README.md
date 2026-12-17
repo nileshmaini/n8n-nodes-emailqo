@@ -46,7 +46,7 @@ MIT
 
 ## Development
 
-The package is in `n8n-nodes/`. It bundles the EmailQo API client from `sdk/src/`, so it has no runtime dependencies. Tests are in `n8n-nodes-tests/` and run against an in-memory mock of the API.
+The nodes use the [emailqo-sdk](https://www.npmjs.com/package/emailqo-sdk) API client, which the build bundles into `dist`, so the package has no runtime dependencies. Tests run against the SDK's in-memory mock of the API.
 
 ```bash
 npm ci
