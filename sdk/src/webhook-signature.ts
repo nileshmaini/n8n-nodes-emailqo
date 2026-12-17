@@ -2,20 +2,21 @@
 //   EmailQo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, `${t}.${rawBody}`)>
 // Uses Web Crypto so it runs in Node >= 20, edge runtimes, Zapier and n8n.
 import { WebhookEvent } from "./schemas/webhooks.js";
+import { subtleCrypto } from "./runtime.js";
 
 export const SIGNATURE_HEADER = "emailqo-signature";
 
 const enc = new TextEncoder();
 
 async function hmacHex(secret: string, payload: string): Promise<string> {
-  const key = await globalThis.crypto.subtle.importKey(
+  const key = await subtleCrypto().importKey(
     "raw",
     enc.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
-  const sig = await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(payload));
+  const sig = await subtleCrypto().sign("HMAC", key, enc.encode(payload));
   return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 

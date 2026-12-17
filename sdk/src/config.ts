@@ -3,6 +3,7 @@
 // The real base URL and auth header are not final. Change them here.
 // ============================================================================
 
+import { defaultFetch, envVar } from "./runtime.js";
 /** Placeholder until the public API ships. Override with EMAILQO_BASE_URL. */
 export const DEFAULT_BASE_URL = "https://emailqo.com/api/v1";
 
@@ -53,9 +54,7 @@ export interface ResolvedConfig {
 }
 
 function env(name: string): string | undefined {
-  // Guarded so the SDK also loads where `process` doesn't exist.
-  const p = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
-  const v = p?.env?.[name];
+  const v = envVar(name);
   return v === undefined || v === "" ? undefined : v;
 }
 
@@ -70,7 +69,7 @@ export function resolveConfig(opts: EmailQoOptions = {}): ResolvedConfig {
     );
   }
   const baseUrl = (opts.baseUrl ?? env("EMAILQO_BASE_URL") ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
-  const f = opts.fetch ?? globalThis.fetch;
+  const f = opts.fetch ?? defaultFetch();
   if (!mock && typeof f !== "function") throw new Error("No fetch implementation available; pass { fetch }.");
   return {
     apiKey,
@@ -78,7 +77,7 @@ export function resolveConfig(opts: EmailQoOptions = {}): ResolvedConfig {
     mock,
     timeoutMs: opts.timeoutMs ?? 30_000,
     maxRetries: opts.maxRetries ?? 2,
-    fetch: f,
+    fetch: f as typeof fetch,
     userAgent: `emailqo-sdk-js/${SDK_VERSION}${opts.userAgent ? ` ${opts.userAgent}` : ""}`,
     validateResponses: opts.validateResponses ?? false,
     workspace: opts.workspace ?? env("EMAILQO_WORKSPACE"),

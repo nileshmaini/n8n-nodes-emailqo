@@ -8,6 +8,7 @@ import type { AnalyticsParams } from "./schemas/analytics.js";
 import type { ReplyListParams, SendReplyBody } from "./schemas/replies.js";
 import type { CreateWebhookBody } from "./schemas/webhooks.js";
 import type { PageParams } from "./schemas/common.js";
+import { sleep } from "./runtime.js";
 
 abstract class Resource {
   constructor(protected readonly core: Core) {}
@@ -69,7 +70,7 @@ export class ImportsResource extends Resource {
       const job = await this.get(id);
       if (job.status === "completed" || job.status === "failed") return job;
       if (Date.now() + intervalMs > deadline) throw new Error(`Import ${id} still ${job.status} after ${timeoutMs} ms`);
-      await new Promise((r) => setTimeout(r, intervalMs));
+      await sleep(intervalMs);
     }
   }
 }

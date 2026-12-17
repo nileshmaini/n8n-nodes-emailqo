@@ -33,6 +33,9 @@ jobs:
       - name: Contents of the package
         working-directory: n8n-nodes
         run: npm pack --dry-run
+      - name: n8n community package scanner (the check n8n runs on submission)
+        working-directory: n8n-nodes
+        run: npx -y @n8n/scan-community-package@1.7.1 .
       - name: Publish
         if: ${{ !inputs.dry_run }}
         working-directory: n8n-nodes

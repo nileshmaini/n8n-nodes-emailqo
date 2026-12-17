@@ -46,7 +46,7 @@ const defaultFactory: Factory = async (ctx) => {
 		baseUrl: String(creds.baseUrl || 'https://emailqo.com/api/v1'),
 		mock: false,
 		fetch: n8nFetch(ctx),
-		userAgent: 'n8n-nodes-emailqo/0.1.1',
+		userAgent: 'n8n-nodes-emailqo/0.1.2',
 		maxRetries: 1,
 	});
 };

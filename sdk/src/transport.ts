@@ -1,6 +1,7 @@
 import { authHeaders, type ResolvedConfig } from "./config.js";
 import { ConnectionError, errorFromResponse } from "./errors.js";
 import type { HttpMethod } from "./routes.js";
+import { sleep } from "./runtime.js";
 
 export interface TransportRequest {
   method: HttpMethod;
@@ -48,8 +49,6 @@ function parseRetryAfter(h: string | undefined): number | undefined {
   const at = Date.parse(h);
   return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
 }
-
-const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
 export class HttpTransport implements Transport {
   constructor(private readonly cfg: ResolvedConfig) {}

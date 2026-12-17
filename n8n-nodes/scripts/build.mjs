@@ -29,6 +29,22 @@ await build({
     "emailqo-sdk/mock": join(root, "..", "sdk", "src", "mock", "index.ts"),
     "emailqo-sdk": join(root, "..", "sdk", "src", "index.ts"),
   },
+  // n8n Cloud rejects bundles that touch globalThis, process or timers (n8n's
+  // scan-community-package lints the built files). The SDK's runtime module is
+  // swapped for an n8n one, and zod's two globalThis slots (a config object and a
+  // schema registry, shared between zod copies) get a private object instead.
+  plugins: [
+    {
+      name: "n8n-sdk-runtime",
+      setup(b) {
+        b.onResolve({ filter: /^\.\/runtime\.js$/ }, (args) =>
+          args.importer.includes(`${join("sdk", "src")}`) ? { path: join(root, "nodes", "shared", "sdk-runtime.ts") } : undefined,
+        );
+      },
+    },
+  ],
+  define: { globalThis: "__emailqoGlobals" },
+  inject: [join(root, "scripts", "private-globals.mjs")],
   logLevel: "warning",
 });
 for (const dir of ["nodes/EmailQo", "nodes/EmailQoTrigger"]) {

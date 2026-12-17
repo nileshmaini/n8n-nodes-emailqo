@@ -4,6 +4,7 @@ import { ResponseValidationError, ValidationError } from "./errors.js";
 import { buildPath, routes, type RouteKey } from "./routes.js";
 import type { Transport } from "./transport.js";
 import type { Page } from "./schemas/common.js";
+import { randomUUID } from "./runtime.js";
 
 /** Options accepted by every mutating SDK method. */
 export interface RequestOptions {
@@ -23,7 +24,7 @@ interface CallArgs {
 type ResponseOf<K extends RouteKey> = z.infer<(typeof routes)[K]["response"]>;
 
 function newIdempotencyKey(): string {
-  return globalThis.crypto.randomUUID();
+  return randomUUID();
 }
 
 export class Core {

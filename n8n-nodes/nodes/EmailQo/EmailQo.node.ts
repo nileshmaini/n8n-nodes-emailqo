@@ -253,6 +253,7 @@ export class EmailQo implements INodeType {
 				displayName: 'Recipients Consented',
 				name: 'isConsented',
 				type: 'boolean',
+				required: true,
 				default: false,
 				description: 'Whether the people on this list opted in. Gmail-connected senders can only send to consented lists.',
 				displayOptions: show('list', ['create']),
@@ -275,6 +276,7 @@ export class EmailQo implements INodeType {
 				displayName: 'Group By',
 				name: 'groupBy',
 				type: 'options',
+				required: true,
 				default: 'none',
 				description: 'Breakdowns by day or step are not available in the EmailQo API yet',
 				options: [
@@ -288,6 +290,7 @@ export class EmailQo implements INodeType {
 				displayName: 'Status',
 				name: 'campaignStatus',
 				type: 'options',
+				required: true,
 				default: 'any',
 				options: ['any', 'draft', 'scheduled', 'active', 'paused', 'completed', 'archived'].map((v) => ({ name: v.charAt(0).toUpperCase() + v.slice(1), value: v })),
 				displayOptions: show('campaign', ['getMany']),

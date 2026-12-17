@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-emailqo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community nodes for EmailQo: contacts, campaigns, replies and instant triggers for replies and interested leads.",
   "license": "MIT",
   "homepage": "https://emailqo.com",
